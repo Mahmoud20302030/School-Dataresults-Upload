@@ -1,0 +1,1234 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a192f">
+    
+    <meta name="description" content="المنصة الرسمية لإعلان نتائج الطلاب - استعلم عن نتيجتك الآن برقم الجلوس أو الاسم.">
+    <meta property="og:title" content="منصة النتائج الرسمية | استعلام النتائج">
+    <meta property="og:description" content="المنصة الرسمية لإعلان نتائج الطلاب - استعلم عن نتيجتك الآن بسهولة وسرعة.">
+    <meta property="og:type" content="website">
+    
+    <title>Ultimate Smart School Results System - VIP Legend v5.0</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'], tajawal: ['Tajawal', 'sans-serif'] },
+                    colors: { primary: '#00e5ff', secondary: '#0a192f', accent: '#007BFF', dark: '#010408' },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.4s ease-out forwards',
+                        'progress-fill': 'progressFill 1.5s ease-out forwards'
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } },
+                        'pulse-glow': { '0%, 100%': { opacity: 1, boxShadow: '0 0 20px rgba(0, 229, 255, 0.5)' }, '50%': { opacity: .5, boxShadow: '0 0 40px rgba(0, 229, 255, 0.8)' } },
+                        fadeIn: { '0%': { opacity: 0, transform: 'translateY(10px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                        progressFill: { '0%': { width: '0%' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --primary-color: #00e5ff;
+            --primary-glow: rgba(0, 229, 255, 0.4);
+            --bg-color: #0a192f;
+            --glass-bg: rgba(10, 25, 47, 0.6);
+            --glass-border: rgba(0, 229, 255, 0.2);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 15% 50%, rgba(0, 229, 255, 0.08), transparent 25%), radial-gradient(circle at 85% 30%, rgba(0, 123, 255, 0.08), transparent 25%);
+            background-attachment: fixed;
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0; padding: 0;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .content-placeholder { flex: 1; display: flex; flex-direction: column; }
+
+        /* Glassmorphism */
+        .glass { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .glass-card { background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(0, 229, 255, 0.15); box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.02), 0 8px 32px rgba(0, 0, 0, 0.4); border-radius: 20px; transition: all 0.3s ease; }
+        .glass-card:hover { border-color: rgba(0, 229, 255, 0.4); transform: translateY(-2px); }
+        
+        .input-glow { transition: all 0.3s ease; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); color: white; }
+        .input-glow:focus { outline: none; box-shadow: 0 0 20px var(--primary-glow); border-color: var(--primary-color); background: rgba(0,0,0,0.6); }
+
+        /* Ticker */
+        .ticker-wrap { width: 100%; overflow: hidden; background: linear-gradient(90deg, rgba(0,229,255,0.1), rgba(0,123,255,0.1)); border-bottom: 1px solid rgba(0, 229, 255, 0.3); padding: 10px 0; white-space: nowrap; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .ticker-move { display: inline-block; animation: ticker 25s linear infinite; padding-left: 100%; }
+        .ticker-move:hover { animation-play-state: paused; }
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #050b14; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(var(--primary-color), var(--accent)); border-radius: 10px; }
+
+        /* Loader */
+        #page-loader { position: fixed; inset: 0; background: #010408; z-index: 99999; display: flex; justify-content: center; align-items: center; transition: opacity 0.6s ease, visibility 0.6s ease; }
+        .loader-core { width: 100px; height: 100px; border: 3px solid transparent; border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1.5s linear infinite; position: relative; }
+        .loader-core:before { content: ""; position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px; border: 3px solid transparent; border-top-color: #E5C158; border-radius: 50%; animation: spin 2s linear infinite; }
+        .loader-core:after { content: ""; position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px; border: 3px solid transparent; border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .syncing-icon { animation: syncSpin 1s linear infinite; }
+        @keyframes syncSpin { 100% { transform: rotate(-360deg); } }
+
+        /* Official Certificate Elements */
+        .cert-border { border: 12px solid #0a192f; padding: 4px; position: relative; background: #fff; }
+        .cert-inner-border { border: 4px double #cca942; padding: 30px; height: 100%; position: relative; background-image: radial-gradient(circle at center, rgba(204, 169, 66, 0.05) 0%, transparent 60%); }
+        .cert-pattern-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0.03; background-image: repeating-linear-gradient(45deg, #0a192f 0, #0a192f 1px, transparent 1px, transparent 10px); }
+        .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; pointer-events: none; }
+
+        /* =========================================================
+           FOOTER PROFESSIONALLY CENTERED - SOVEREIGN EAGLE
+           ========================================================= */
+        .footer-wrapper {
+            padding: 80px 20px; 
+            background: rgba(2, 5, 10, 0.98); 
+            border-top: 3px solid var(--primary-color, #E5C158); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin-top: auto;
+            position: relative;
+            overflow: hidden; 
+            height: 550px; 
+            flex-shrink: 0; 
+            box-shadow: 0 -15px 50px rgba(0,0,0,0.8);
+        }
+
+        .circle-container { 
+            position: relative;
+            width: 480px; 
+            height: 480px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+        }
+
+        .rotating-svg { 
+            position: absolute;
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            animation: rotateText 22s linear infinite; 
+            z-index: 2;
+        }
+
+        @keyframes rotateText { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+
+        .text-path-style { 
+            font-size: 20px;
+            fill: #ffffff; 
+            font-family: 'Arial Black', Impact, sans-serif; 
+            letter-spacing: 6px; 
+            filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.9));
+        }
+
+        .name-highlight { 
+            font-size: 28px;
+            font-weight: 900; 
+            fill: var(--primary-color, #E5C158); 
+            letter-spacing: 4px; 
+            text-transform: uppercase; 
+        }
+
+        .center-prayer {
+            position: relative;
+            width: 340px; 
+            text-align: center; 
+            font-size: 2.2rem; 
+            font-weight: 900; 
+            color: var(--primary-color, #E5C158); 
+            line-height: 1.8; 
+            z-index: 10;
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center;
+            text-shadow: 0 1px 0 #cca942, 0 2px 0 #b3943a, 0 3px 0 #997e31, 0 4px 0 #806929, 0 5px 0 #665421, 0 10px 20px rgba(0,0,0,0.9), 0 0 40px var(--primary-glow, rgba(229, 193, 88, 0.4));
+        }
+
+        .center-prayer::before { 
+            content: "🦅";
+            font-size: 2.2rem; 
+            margin-bottom: 15px; 
+            opacity: 0.95; 
+            filter: drop-shadow(0 0 10px var(--primary-glow, rgba(229, 193, 88, 0.4)));
+        }
+
+        .center-prayer::after { 
+            content: "🦅";
+            font-size: 2.2rem; 
+            margin-top: 15px; 
+            opacity: 0.95; 
+            filter: drop-shadow(0 0 10px var(--primary-glow, rgba(229, 193, 88, 0.4))); 
+            transform: scaleX(-1);
+        }
+
+        /* Certificate Print Rules */
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-modal, #certificate-modal * { visibility: visible; }
+            #certificate-modal { position: absolute; left: 0; top: 0; width: 100%; height: auto; background: white !important; padding: 0; }
+            .no-print { display: none !important; }
+            .glass-card { background: white !important; border: none !important; box-shadow: none !important; }
+            body { background: white; }
+            @page { size: A4 portrait; margin: 10mm; }
+        }
+
+        /* Smart UI notification */
+        #smart-status { position: fixed; bottom: 20px; right: 20px; z-index: 99999; padding: 10px 20px; border-radius: 50px; background: rgba(0,229,255,0.1); border: 1px solid var(--primary-color); backdrop-filter: blur(10px); color: white; font-weight: bold; font-size: 14px; opacity: 0; transform: translateY(20px); transition: all 0.3s ease; pointer-events: none; }
+        #smart-status.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <div id="page-loader"><div class="loader-core"></div></div>
+    <div id="smart-status"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> <span id="smart-status-text">تم الحفظ والمزامنة</span></div>
+
+    <div class="ticker-wrap hidden no-print" id="main-ticker">
+        <div class="ticker-move text-primary font-bold text-xl drop-shadow-[0_0_8px_rgba(0,229,255,0.5)]" id="ticker-text"></div>
+    </div>
+
+    <div class="content-placeholder" id="main-app">
+        
+        <header class="glass sticky top-0 z-50 py-4 px-4 md:px-10 flex justify-between items-center no-print shadow-lg">
+            <div class="flex items-center gap-5">
+                <div class="relative w-16 h-16 md:w-20 md:h-20 animate-float bg-white/5 p-1 rounded-full border border-primary/30">
+                    <div class="absolute inset-0 bg-primary rounded-full blur-xl opacity-20"></div>
+                    <img id="ui-main-logo" src="https://cdn-icons-png.flaticon.com/512/8074/8074800.png" alt="Logo" class="relative z-10 w-full h-full object-contain rounded-full">
+                </div>
+                <div>
+                    <h1 id="ui-main-title" class="text-2xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-l from-white via-[#00e5ff] to-white drop-shadow-lg">منصة النتائج الرسمية</h1>
+                    <p id="ui-sub-title" class="text-sm md:text-lg text-gray-300 font-semibold tracking-wide">مديرية التربية والتعليم</p>
+                </div>
+            </div>
+            <button onclick="openAdminLogin()" class="glass px-5 py-2.5 rounded-xl hover:bg-primary hover:text-black hover:shadow-[0_0_20px_rgba(0,229,255,0.6)] transition-all duration-300 font-bold border border-primary/50 flex items-center gap-2">
+                <i class="fa-solid fa-fingerprint text-lg"></i> <span class="hidden md:inline">الإدارة الذكية</span>
+            </button>
+        </header>
+
+        <main class="container mx-auto px-4 py-12 flex-1 flex flex-col items-center justify-center no-print relative">
+            <div class="absolute top-1/4 right-1/4 w-64 h-64 bg-primary/10 rounded-full blur-[100px] pointer-events-none"></div>
+            <div class="absolute bottom-1/4 left-1/4 w-64 h-64 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+            <div class="glass-card p-8 md:p-14 w-full max-w-4xl text-center relative z-10 transform transition-all hover:scale-[1.01]">
+                <h2 class="text-4xl md:text-5xl font-black mb-4 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">الاستعلام الرسمي عن النتيجة</h2>
+                <div class="inline-block px-6 py-2 rounded-full glass mb-10 text-primary font-bold tracking-wider" id="ui-year-badge">العام الدراسي 2025 / 2026</div>
+
+                <div class="relative w-full max-w-2xl mx-auto group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-primary to-blue-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-id-card absolute right-6 text-gray-400 text-2xl"></i>
+                        <input type="text" id="search-input" placeholder="أدخل رقم الجلوس أو الاسم للبحث الذكي..." 
+                               class="w-full bg-[#050b14]/80 border border-gray-700 rounded-2xl pr-16 pl-36 py-5 text-xl md:text-2xl text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-inner"
+                               onkeyup="handleSearchInput(event)">
+                        <button onclick="searchStudent()" class="absolute left-2 bg-gradient-to-l from-primary to-blue-500 text-white font-black px-8 py-3 rounded-xl hover:shadow-[0_0_20px_rgba(0,229,255,0.5)] hover:scale-105 transition-all text-lg z-10">
+                            بحث <i class="fa-solid fa-magnifying-glass mr-2"></i>
+                        </button>
+                    </div>
+                    <div id="search-suggestions" class="absolute w-full mt-2 bg-[#0a192f] border border-gray-700 rounded-xl shadow-2xl overflow-hidden hidden z-50 text-right max-h-64 overflow-y-auto custom-scrollbar"></div>
+                </div>
+            </div>
+
+            <div id="result-wrapper" class="hidden w-full max-w-5xl mt-12 transform opacity-0 translate-y-10 transition-all duration-700">
+                <div class="glass-card p-1">
+                    <div class="bg-[#050b14]/90 rounded-[18px] p-6 md:p-10 relative overflow-hidden">
+                        <div class="flex flex-col md:flex-row justify-between items-center border-b border-gray-700/50 pb-6 mb-8 gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center border border-primary border-dashed">
+                                    <i class="fa-solid fa-user-graduate text-3xl text-primary"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-3xl font-bold text-white" id="res-name"></h3>
+                                    <p class="text-gray-400 font-mono mt-1 text-lg">رقم الجلوس: <span id="res-seat" class="text-primary font-bold"></span></p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <span id="res-status" class="px-8 py-2 rounded-lg font-black text-xl shadow-[0_0_15px_currentColor] uppercase tracking-wider"></span>
+                                <span class="text-gray-400 text-sm">الترتيب: <strong class="text-white text-lg" id="res-rank"></strong></span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                            <div class="glass p-5 rounded-xl text-center hover:bg-primary/5 transition cursor-default">
+                                <i class="fa-solid fa-chart-line text-2xl text-gray-500 mb-2"></i>
+                                <span class="block text-sm text-gray-400 mb-1">المجموع الكلي</span>
+                                <strong class="text-3xl text-white font-black" id="res-total"></strong>
+                            </div>
+                            <div class="glass p-5 rounded-xl text-center hover:bg-primary/5 transition cursor-default">
+                                <i class="fa-solid fa-percent text-2xl text-gray-500 mb-2"></i>
+                                <span class="block text-sm text-gray-400 mb-1">النسبة المئوية</span>
+                                <strong class="text-3xl text-primary font-black" id="res-percent"></strong>
+                            </div>
+                            <div class="glass p-5 rounded-xl text-center hover:bg-primary/5 transition cursor-default">
+                                <i class="fa-solid fa-star text-2xl text-gray-500 mb-2"></i>
+                                <span class="block text-sm text-gray-400 mb-1">التقدير العام</span>
+                                <strong class="text-3xl text-white font-black" id="res-grade"></strong>
+                            </div>
+                            <div class="glass p-5 rounded-xl text-center flex flex-col justify-center items-center">
+                                <button onclick="openCertificate()" class="w-full h-full bg-gradient-to-br from-primary to-blue-600 text-white rounded-lg font-bold hover:shadow-[0_0_20px_rgba(0,229,255,0.5)] transition-all flex flex-col items-center justify-center gap-2">
+                                    <i class="fa-solid fa-award text-3xl"></i> عرض الشهادة
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass rounded-xl overflow-hidden">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-[#010408]/80 text-primary border-b border-gray-700">
+                                    <tr>
+                                        <th class="p-4 font-bold">المادة الدراسية</th>
+                                        <th class="p-4 font-bold text-center">درجة الطالب</th>
+                                        <th class="p-4 font-bold text-center hidden md:table-cell">النهاية الكبرى</th>
+                                        <th class="p-4 font-bold text-center">الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="res-subjects" class="divide-y divide-gray-800/50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="footer-wrapper">
+            <div class="circle-container">
+                <svg viewBox="0 0 500 500" class="rotating-svg">
+                    <defs><path id="textCirclePath" d="M 250, 440 A 190,190 0 1,1 250,60 A 190,190 0 1,1 250,440" /></defs>
+                    <circle cx="250" cy="250" r="215" fill="none" stroke="rgba(229, 193, 88, 0.3)" stroke-width="4" />
+                    <circle cx="250" cy="250" r="165" fill="none" stroke="rgba(229, 193, 88, 0.3)" stroke-width="4" />
+                    <text><textPath href="#textCirclePath" startOffset="50%" text-anchor="middle" class="text-path-style">
+                        ALL RIGHTS RESERVED ®© DESIGNED & DEVELOPED BY <tspan class="name-highlight">MAHMOUD MOHAMED</tspan>
+                    </textPath></text>
+                </svg>
+                <div class="center-prayer">
+                    <span>ولا تنسونا من خالص دعائكم بظهر الغيب</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="admin-panel" class="hidden fixed inset-0 bg-[#050b14] z-[100] flex flex-col md:flex-row overflow-hidden">
+        
+        <div class="md:hidden bg-[#010408] border-b border-gray-800 p-4 flex justify-between items-center shrink-0 z-50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-primary to-blue-600 rounded-lg flex items-center justify-center shadow-[0_0_10px_rgba(0,229,255,0.3)]">
+                    <i class="fa-solid fa-chess-king text-white text-lg"></i>
+                </div>
+                <span class="text-white font-black text-xl">مركز القيادة</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="logoutAdmin()" class="text-red-500 text-xl hover:text-red-400"><i class="fa-solid fa-power-off"></i></button>
+                <button onclick="toggleMobileSidebar()" class="text-white text-2xl hover:text-primary"><i class="fa-solid fa-bars" id="mobile-menu-icon"></i></button>
+            </div>
+        </div>
+
+        <aside id="admin-sidebar" class="hidden md:flex absolute md:relative top-[73px] md:top-0 left-0 w-full md:w-72 glass border-b md:border-b-0 md:border-l border-gray-800 flex-col h-[calc(100vh-73px)] md:h-screen overflow-y-auto custom-scrollbar flex-shrink-0 bg-[#010408]/98 md:bg-transparent z-40">
+            <div class="hidden md:block p-8 text-center border-b border-gray-800 bg-[#010408]/50">
+                <div class="w-20 h-20 bg-gradient-to-br from-primary to-blue-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-[0_0_20px_rgba(0,229,255,0.3)] rotate-3 hover:rotate-0 transition-all">
+                    <i class="fa-solid fa-chess-king text-4xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-black text-white">مركز القيادة</h2>
+                <p class="text-primary text-sm mt-1 font-mono">v5.0 VIP Legend</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-2">
+                <button onclick="adminNav('dashboard')" class="admin-nav-btn active w-full text-right p-4 rounded-xl hover:bg-primary/10 transition flex items-center gap-3 font-bold text-gray-300 hover:text-white" data-target="dashboard">
+                    <i class="fa-solid fa-chart-pie w-6 text-xl"></i> الإحصائيات والتحليل
+                </button>
+                <button onclick="adminNav('students')" class="admin-nav-btn w-full text-right p-4 rounded-xl hover:bg-primary/10 transition flex items-center gap-3 font-bold text-gray-300 hover:text-white" data-target="students">
+                    <i class="fa-solid fa-users-gear w-6 text-xl"></i> إدارة الطلاب والنتائج
+                </button>
+                <button onclick="adminNav('subjects')" class="admin-nav-btn w-full text-right p-4 rounded-xl hover:bg-primary/10 transition flex items-center gap-3 font-bold text-gray-300 hover:text-white" data-target="subjects">
+                    <i class="fa-solid fa-book w-6 text-xl text-yellow-500"></i> إدارة المواد والدرجات
+                </button>
+                <button onclick="adminNav('sheets')" class="admin-nav-btn w-full text-right p-4 rounded-xl hover:bg-primary/10 transition flex items-center gap-3 font-bold text-gray-300 hover:text-white" data-target="sheets">
+                    <i class="fa-solid fa-cloud-sync w-6 text-xl text-green-500"></i> الاستيراد والمزامنة
+                </button>
+                <button onclick="adminNav('settings')" class="admin-nav-btn w-full text-right p-4 rounded-xl hover:bg-primary/10 transition flex items-center gap-3 font-bold text-gray-300 hover:text-white" data-target="settings">
+                    <i class="fa-solid fa-sliders w-6 text-xl"></i> الإعدادات العامة
+                </button>
+            </nav>
+            <div class="hidden md:block p-6 border-t border-gray-800 bg-[#010408]/50">
+                <button onclick="logoutAdmin()" class="w-full text-center p-3 rounded-xl bg-red-600/10 text-red-500 hover:bg-red-600 hover:text-white transition font-bold border border-red-600/30 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-power-off"></i> إنهاء الجلسة
+                </button>
+            </div>
+        </aside>
+
+        <main id="admin-main-content" class="flex-1 h-full md:h-screen overflow-y-auto custom-scrollbar p-4 md:p-10 pb-20 md:pb-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjMDUwYjE0Ij48L3JlY3Q+CjxwYXRoIGQ9Ik0wIDBMOCA4Wk04IDBMMCA4WiIgc3Ryb2tlPSIjMGExOTJmIiBzdHJva2Utd2lkdGg9IjEiPjwvcGF0aD4KPC9zdmc+')] relative z-10">
+            
+            <div id="view-dashboard" class="admin-view animate-fade-in">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 border-b border-gray-800 pb-4 gap-4">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-black text-white">لوحة القياس الذكية</h2>
+                        <p class="text-gray-400 mt-2 text-sm md:text-base">تحليل مباشر للبيانات والنتائج، وعداد الزيارات</p>
+                    </div>
+                    <button onclick="renderDashboard()" class="w-full md:w-auto bg-primary/20 text-primary px-4 py-2 rounded-lg hover:bg-primary hover:text-black transition flex justify-center items-center gap-2"><i class="fa-solid fa-rotate-right"></i> تحديث الإحصائيات</button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
+                    <div class="glass-card p-6 border-b-4 border-purple-500 relative overflow-hidden">
+                        <i class="fa-solid fa-eye absolute top-4 left-4 text-4xl text-purple-500/20"></i>
+                        <h3 class="text-gray-400 font-bold mb-2">زوار المنصة</h3>
+                        <p class="text-4xl font-black text-purple-400" id="dash-visits">0</p>
+                    </div>
+                    <div class="glass-card p-6 border-b-4 border-blue-500 relative overflow-hidden">
+                        <i class="fa-solid fa-users absolute top-4 left-4 text-4xl text-blue-500/20"></i>
+                        <h3 class="text-gray-400 font-bold mb-2">الطلاب</h3>
+                        <p class="text-4xl font-black text-white" id="dash-total">0</p>
+                    </div>
+                    <div class="glass-card p-6 border-b-4 border-green-500 relative overflow-hidden">
+                        <i class="fa-solid fa-check-double absolute top-4 left-4 text-4xl text-green-500/20"></i>
+                        <h3 class="text-gray-400 font-bold mb-2">النجاح</h3>
+                        <p class="text-4xl font-black text-green-400" id="dash-pass-rate">0%</p>
+                    </div>
+                    <div class="glass-card p-6 border-b-4 border-red-500 relative overflow-hidden">
+                        <i class="fa-solid fa-triangle-exclamation absolute top-4 left-4 text-4xl text-red-500/20"></i>
+                        <h3 class="text-gray-400 font-bold mb-2">الراسبين</h3>
+                        <p class="text-4xl font-black text-red-400" id="dash-fail">0</p>
+                    </div>
+                    <div class="glass-card p-6 border-b-4 border-yellow-500 relative overflow-hidden">
+                        <i class="fa-solid fa-trophy absolute top-4 left-4 text-4xl text-yellow-500/20"></i>
+                        <h3 class="text-gray-400 font-bold mb-2">أعلى مجموع</h3>
+                        <p class="text-4xl font-black text-yellow-400" id="dash-top-score">0</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 mb-8">
+                    <h3 class="text-xl font-bold mb-4 text-white"><i class="fa-solid fa-chart-bar mr-2 text-primary"></i> مؤشر الأداء العام للطلاب</h3>
+                    <div class="w-full bg-gray-800 rounded-full h-6 relative overflow-hidden shadow-inner border border-gray-700">
+                        <div id="dash-progress-bar" class="h-6 rounded-full bg-gradient-to-r from-green-500 to-primary animate-progress-fill relative" style="width: 0%;">
+                            <div class="absolute inset-0 bg-white/20" style="background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem;"></div>
+                        </div>
+                        <span id="dash-progress-text" class="absolute inset-0 flex justify-center items-center text-sm font-black text-white drop-shadow-md">0%</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="glass-card p-6 bg-red-900/20 border-red-500/30">
+                        <h3 class="text-red-400 font-bold mb-2"><i class="fa-solid fa-arrow-trend-down mr-2"></i> أصعب مادة (أكثر رسوب)</h3>
+                        <p class="text-2xl font-black text-white" id="dash-hard-sub">-</p>
+                    </div>
+                    <div class="glass-card p-6 bg-green-900/20 border-green-500/30">
+                        <h3 class="text-green-400 font-bold mb-2"><i class="fa-solid fa-arrow-trend-up mr-2"></i> أسهل مادة (أعلى درجات)</h3>
+                        <p class="text-2xl font-black text-white" id="dash-easy-sub">-</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div class="glass-card p-6 h-[400px]">
+                        <h3 class="text-xl font-bold mb-4 border-b border-gray-700 pb-2">معدلات النجاح والرسوب</h3>
+                        <canvas id="passFailChart"></canvas>
+                    </div>
+                    <div class="glass-card p-6 overflow-hidden flex flex-col">
+                        <h3 class="text-xl font-bold mb-4 border-b border-gray-700 pb-2 text-yellow-400"><i class="fa-solid fa-crown mr-2"></i> لوحة شرف الأوائل</h3>
+                        <div class="overflow-y-auto flex-1 custom-scrollbar pr-2">
+                            <table class="w-full text-right border-collapse">
+                                <thead><tr class="text-gray-400 border-b border-gray-700"><th class="pb-2">الترتيب</th><th class="pb-2">الاسم</th><th class="pb-2">المجموع</th><th class="pb-2">%</th></tr></thead>
+                                <tbody id="dash-top-table" class="divide-y divide-gray-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-students" class="admin-view hidden animate-fade-in">
+                <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-8 border-b border-gray-800 pb-4 gap-4">
+                    <h2 class="text-3xl md:text-4xl font-black text-white">إدارة قاعدة البيانات</h2>
+                    <div class="flex flex-wrap gap-3 w-full xl:w-auto">
+                        <button onclick="openAddStudentModal()" class="flex-1 md:flex-none bg-green-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-green-500 transition shadow-[0_0_15px_rgba(34,197,94,0.3)] whitespace-nowrap"><i class="fa-solid fa-user-plus ml-1"></i> طالب جديد</button>
+                        <button onclick="exportJSONBackup()" class="flex-1 md:flex-none glass px-5 py-2.5 rounded-lg font-bold hover:bg-white/10 transition text-gray-300 whitespace-nowrap"><i class="fa-solid fa-download ml-1"></i> نسخة JSON</button>
+                        <button onclick="confirmClearAll()" class="flex-1 md:flex-none bg-red-600/20 text-red-500 border border-red-500/50 px-5 py-2.5 rounded-lg font-bold hover:bg-red-600 hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-trash ml-1"></i> تصفير</button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 md:p-6 flex flex-col min-h-[600px]">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-6 bg-slate-800/50 p-3 rounded-xl border border-gray-700 gap-4">
+                        <div class="relative w-full md:w-96">
+                            <i class="fa-solid fa-search absolute right-4 top-3.5 text-gray-400"></i>
+                            <input type="text" id="admin-student-search" placeholder="بحث بالاسم أو رقم الجلوس..." class="w-full bg-[#050b14] border border-gray-600 rounded-lg pr-12 pl-4 py-2 text-white focus:border-primary focus:outline-none transition" onkeyup="renderAdminTable()">
+                        </div>
+                        <span class="w-full md:w-auto text-center text-gray-400 text-sm bg-black/40 px-4 py-2 rounded-lg font-mono">إجمالي السجلات: <span id="admin-table-count" class="text-primary font-bold">0</span></span>
+                    </div>
+
+                    <div class="overflow-x-auto flex-1 rounded-xl border border-gray-700 bg-[#010408]/80">
+                        <table class="w-full text-right text-sm whitespace-nowrap">
+                            <thead class="bg-gray-800 text-gray-300 sticky top-0 z-10 shadow-md">
+                                <tr>
+                                    <th class="p-4 font-bold border-b border-gray-700">رقم الجلوس</th>
+                                    <th class="p-4 font-bold border-b border-gray-700">الاسم الرباعي</th>
+                                    <th class="p-4 font-bold border-b border-gray-700 text-center">المجموع</th>
+                                    <th class="p-4 font-bold border-b border-gray-700 text-center">الحالة</th>
+                                    <th class="p-4 font-bold border-b border-gray-700 text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body" class="divide-y divide-gray-800/80"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-subjects" class="admin-view hidden animate-fade-in">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 border-b border-gray-800 pb-4 gap-4">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-black text-white">إدارة المواد والدرجات</h2>
+                        <p class="text-gray-400 mt-2 text-sm md:text-base">تحكم كامل في أسماء المواد، والنهاية الكبرى، والنهاية الصغرى لكل مادة.</p>
+                    </div>
+                    <button onclick="openSubjectModal()" class="w-full md:w-auto bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-6 py-3 rounded-lg hover:scale-105 transition font-black shadow-[0_0_15px_rgba(234,179,8,0.4)] flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> إضافة مادة جديدة
+                    </button>
+                </div>
+
+                <div class="glass-card p-6">
+                    <div class="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg mb-6 text-blue-200 text-sm">
+                        <i class="fa-solid fa-circle-info mr-2"></i> <strong>معلومة:</strong> المجموع الكلي يتم احتسابه تلقائياً بجمع (النهايات الكبرى) للمواد. حالة نجاح أو رسوب الطالب تُحدد تلقائياً بناءً على (النهاية الصغرى).
+                    </div>
+                    
+                    <div class="overflow-x-auto rounded-xl border border-gray-700 bg-[#010408]/80">
+                        <table class="w-full text-right text-sm md:text-base">
+                            <thead class="bg-gray-800 text-gray-300">
+                                <tr>
+                                    <th class="p-4 font-bold border-b border-gray-700">اسم المادة</th>
+                                    <th class="p-4 font-bold border-b border-gray-700 text-center">النهاية الكبرى</th>
+                                    <th class="p-4 font-bold border-b border-gray-700 text-center">النهاية الصغرى (النجاح)</th>
+                                    <th class="p-4 font-bold border-b border-gray-700 text-center">تعديل / حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-subjects-body" class="divide-y divide-gray-800/80"></tbody>
+                            <tfoot class="bg-primary/10 border-t-2 border-primary/50 text-white font-black">
+                                <tr>
+                                    <td class="p-4">المجموع الكلي التلقائي</td>
+                                    <td class="p-4 text-center text-primary text-xl" id="calc-max-total">0</td>
+                                    <td class="p-4 text-center text-gray-400" id="calc-min-total">0</td>
+                                    <td class="p-4"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-sheets" class="admin-view hidden animate-fade-in">
+                <div class="mb-8 border-b border-gray-800 pb-4">
+                    <h2 class="text-3xl md:text-4xl font-black text-white flex items-center gap-3">
+                        <i class="fa-solid fa-cloud-sync text-green-500"></i> الاستيراد والمزامنة السحابية
+                    </h2>
+                    <p class="text-gray-400 mt-2 text-sm md:text-base">استيراد النتائج من الإكسل، والمزامنة الحقيقية مع Google Sheets</p>
+                </div>
+
+                <div class="glass-card p-6 md:p-8 mb-8 border-t-4 border-primary">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-right">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white mb-2"><i class="fa-solid fa-file-csv text-primary ml-2"></i> استيراد ملف إكسل ذكي (Smart Parser)</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed max-w-2xl">
+                                قم برفع أي ملف إكسل. سيبحث النظام تلقائياً عن الأعمدة، ويضيف المواد الجديدة بذكاء.
+                            </p>
+                        </div>
+                        <input type="file" id="local-excel" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleLocalExcel(event)">
+                        <button onclick="document.getElementById('local-excel').click()" class="w-full md:w-auto bg-gradient-to-r from-primary to-blue-500 text-white px-8 py-4 rounded-xl font-black transition-all shadow-[0_0_20px_rgba(0,229,255,0.3)] hover:scale-[1.05] whitespace-nowrap text-lg">
+                            <i class="fa-solid fa-upload ml-2"></i> رفع ملف النتائج
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-8">
+                    <div class="glass-card p-6 md:p-8">
+                        <h3 class="text-xl font-bold mb-6 text-gray-300 border-b border-gray-700 pb-2"><i class="fa-brands fa-google ml-2 text-green-500"></i> إعدادات المزامنة مع Google Sheets</h3>
+                        
+                        <div class="space-y-5">
+                            <div>
+                                <label class="block text-gray-400 mb-2 font-bold text-sm">رابط App Script Web App (للاستيراد والتصدير)</label>
+                                <input type="text" id="gs-url" class="w-full bg-[#050b14] border border-gray-600 rounded-lg p-3 text-white focus:border-primary outline-none transition font-mono text-xs md:text-sm" placeholder="https://script.google.com/macros/s/.../exec">
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-400 mb-2 font-bold text-sm">اسم الورقة (Sheet Name)</label>
+                                    <input type="text" id="gs-sheet-name" class="w-full bg-[#050b14] border border-gray-600 rounded-lg p-3 text-white focus:border-primary outline-none transition text-sm" placeholder="Sheet1">
+                                </div>
+                                <div class="flex items-end pb-1">
+                                    <label class="flex items-center cursor-pointer gap-3">
+                                        <div class="relative">
+                                            <input type="checkbox" id="gs-autosync" class="sr-only" onchange="toggleAutoSyncUI(this)">
+                                            <div id="sync-toggle-bg" class="block bg-gray-600 w-14 h-8 rounded-full transition"></div>
+                                            <div id="sync-toggle-dot" class="dot absolute right-1 top-1 bg-white w-6 h-6 rounded-full transition transform"></div>
+                                        </div>
+                                        <span class="text-white font-bold text-sm md:text-base">تفعيل المزامنة التلقائية</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                                <button onclick="saveGSSettings()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-lg hover:bg-gray-700 transition border border-gray-600 shadow-md">
+                                    <i class="fa-solid fa-save ml-2"></i> حفظ الإعدادات
+                                </button>
+                                
+                                <div class="flex gap-2">
+                                    <button onclick="exportToGoogleSheets()" class="w-full bg-blue-600/20 text-blue-400 border border-blue-500/50 font-bold py-3 rounded-lg hover:bg-blue-600 hover:text-white transition flex justify-center items-center gap-2">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> إرسال السجلات
+                                    </button>
+                                    <button onclick="importFromGoogleSheets()" class="w-full bg-green-600/20 text-green-400 border border-green-500/50 font-bold py-3 rounded-lg hover:bg-green-600 hover:text-white transition flex justify-center items-center gap-2">
+                                        <i class="fa-solid fa-cloud-arrow-down"></i> جلب السجلات
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-settings" class="admin-view hidden animate-fade-in">
+                <h2 class="text-3xl md:text-4xl font-black text-white mb-8 border-b border-gray-800 pb-4">الإعدادات وتخصيص المنصة</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-6 md:p-8 space-y-5">
+                        <h3 class="text-xl font-bold text-primary mb-4"><i class="fa-solid fa-building ml-2"></i> الهوية والبيانات الرئيسية</h3>
+                        
+                        <div class="bg-[#050b14]/50 p-4 rounded-xl border border-gray-700/50 mb-6">
+                            <label class="block text-gray-300 mb-3 text-sm font-bold">شعار المدرسة / المنصة</label>
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 bg-white rounded-lg p-1 border border-gray-600 shrink-0">
+                                    <img id="logo-preview-admin" src="" class="w-full h-full object-contain">
+                                </div>
+                                <div class="flex-1">
+                                    <input type="file" id="logo-upload" accept="image/png, image/jpeg" class="hidden" onchange="handleLogoUpload(event)">
+                                    <button onclick="document.getElementById('logo-upload').click()" class="w-full bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm transition mb-2">
+                                        <i class="fa-solid fa-upload ml-1"></i> رفع صورة
+                                    </button>
+                                    <input type="text" id="set-logo-url" class="input-glow w-full rounded-lg p-2 text-xs text-gray-400 font-mono" placeholder="أو ضع رابط الصورة هنا..." onchange="updateLogoPreview(this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div><label class="block text-gray-400 mb-2 text-sm">العنوان الرئيسي للمنصة</label><input type="text" id="set-main-title" class="input-glow w-full rounded-lg p-3" placeholder="مثال: منصة النتائج الرسمية"></div>
+                        <div><label class="block text-gray-400 mb-2 text-sm">اسم المدرسة</label><input type="text" id="set-school" class="input-glow w-full rounded-lg p-3"></div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label class="block text-gray-400 mb-2 text-sm">المحافظة / المنطقة</label><input type="text" id="set-gov" class="input-glow w-full rounded-lg p-3"></div>
+                            <div><label class="block text-gray-400 mb-2 text-sm">الإدارة التعليمية</label><input type="text" id="set-edu" class="input-glow w-full rounded-lg p-3"></div>
+                        </div>
+                        <div><label class="block text-gray-400 mb-2 text-sm">العام الدراسي</label><input type="text" id="set-year" class="input-glow w-full rounded-lg p-3"></div>
+                    </div>
+
+                    <div class="glass-card p-6 md:p-8 space-y-5 flex flex-col">
+                        <h3 class="text-xl font-bold text-primary mb-4"><i class="fa-solid fa-bullhorn ml-2"></i> شريط الأخبار المتحرك</h3>
+                        <textarea id="set-ticker" class="input-glow w-full rounded-lg p-4 h-32 resize-none leading-relaxed text-sm md:text-base" placeholder="اكتب الرسائل مفصولة بعلامة -"></textarea>
+                        
+                        <h3 class="text-xl font-bold text-primary mt-6 mb-4"><i class="fa-solid fa-shield-halved ml-2"></i> الأمان</h3>
+                        <div>
+                            <label class="block text-gray-400 mb-2 text-sm">كلمة مرور لوحة التحكم الجديدة</label>
+                            <input type="password" id="set-pass" class="input-glow w-full rounded-lg p-3" placeholder="اتركه فارغاً للاحتفاظ بالقديمة">
+                        </div>
+
+                        <div class="mt-auto pt-6">
+                            <button onclick="saveGeneralSettings()" class="w-full bg-primary text-black font-black py-4 rounded-xl shadow-[0_0_20px_rgba(0,229,255,0.4)] hover:bg-white transition-all text-lg hover:scale-[1.02]">
+                                <i class="fa-solid fa-floppy-disk ml-2"></i> حفظ الإعدادات وتطبيقها
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="login-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-xl z-[200] flex justify-center items-center p-4">
+        <div class="glass-card p-8 md:p-10 w-full max-w-md text-center transform scale-95 opacity-0 transition-all duration-300" id="login-box">
+            <div class="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-primary to-blue-600 p-[2px] mx-auto mb-6 shadow-[0_0_30px_rgba(0,229,255,0.4)]">
+                <div class="w-full h-full bg-[#0a192f] rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-fingerprint text-3xl md:text-4xl text-primary"></i>
+                </div>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-black mb-2 text-white">المصادقة المطلوبة</h2>
+            <p class="text-gray-400 mb-8 text-xs md:text-sm">يرجى إدخال مفتاح المرور للوصول للإدارة</p>
+            <input type="password" id="admin-pass" placeholder="••••••••" class="w-full bg-[#050b14]/50 border border-gray-600 rounded-xl p-4 text-center text-white text-xl md:text-2xl tracking-[0.5em] focus:outline-none focus:border-primary focus:shadow-[0_0_15px_rgba(0,229,255,0.5)] transition-all mb-6" onkeyup="if(event.key === 'Enter') verifyLogin()">
+            <div class="flex flex-col md:flex-row gap-4">
+                <button onclick="verifyLogin()" class="flex-1 bg-primary text-black font-black py-3 rounded-xl hover:bg-white hover:shadow-[0_0_20px_rgba(0,229,255,0.6)] transition-all">فتح النظام</button>
+                <button onclick="closeAdminLogin()" class="px-6 py-3 rounded-xl glass text-gray-300 hover:text-white hover:bg-white/10 transition-all">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-student-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[200] flex justify-center items-center p-4">
+        <div class="glass-card p-6 w-full max-w-2xl bg-[#0a192f] mt-10 md:mt-0">
+            <h3 class="text-xl md:text-2xl font-bold mb-4 text-primary border-b border-gray-700 pb-2" id="edit-modal-title">تعديل بيانات طالب</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div><label class="block text-gray-400 text-sm mb-1">الاسم</label><input type="text" id="edit-s-name" class="w-full bg-[#050b14] border border-gray-700 rounded p-2 text-white outline-none focus:border-primary"></div>
+                <div><label class="block text-gray-400 text-sm mb-1">رقم الجلوس</label><input type="text" id="edit-s-seat" class="w-full bg-[#050b14] border border-gray-700 rounded p-2 text-white outline-none focus:border-primary"></div>
+            </div>
+            <div id="edit-s-subjects" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6 max-h-[40vh] overflow-y-auto custom-scrollbar pr-2"></div>
+            <div class="flex justify-end gap-3 mt-4 pt-4 border-t border-gray-700">
+                <button onclick="closeEditModal()" class="px-5 py-2 rounded glass text-gray-300 hover:bg-white/10 text-sm md:text-base">إلغاء</button>
+                <button onclick="saveStudentEdit()" class="px-5 py-2 rounded bg-primary text-black font-bold hover:shadow-[0_0_15px_rgba(0,229,255,0.5)] text-sm md:text-base">حفظ ومزامنة</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-subject-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[200] flex justify-center items-center p-4">
+        <div class="glass-card p-6 w-full max-w-md bg-[#0a192f]">
+            <h3 class="text-xl md:text-2xl font-bold mb-4 text-yellow-500 border-b border-gray-700 pb-2" id="edit-sub-title">إضافة / تعديل مادة</h3>
+            <div class="space-y-4 mb-6">
+                <div><label class="block text-gray-400 text-sm mb-1">اسم المادة</label><input type="text" id="sub-name" class="w-full bg-[#050b14] border border-gray-700 rounded p-3 text-white outline-none focus:border-yellow-500"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-gray-400 text-sm mb-1">النهاية الكبرى</label><input type="number" id="sub-max" class="w-full bg-[#050b14] border border-gray-700 rounded p-3 text-white outline-none focus:border-yellow-500 text-center" value="100"></div>
+                    <div><label class="block text-gray-400 text-sm mb-1">النهاية الصغرى (النجاح)</label><input type="number" id="sub-min" class="w-full bg-[#050b14] border border-gray-700 rounded p-3 text-white outline-none focus:border-yellow-500 text-center" value="50"></div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-4 pt-4 border-t border-gray-700">
+                <button onclick="closeSubjectModal()" class="px-5 py-2 rounded glass text-gray-300 hover:bg-white/10">إلغاء</button>
+                <button onclick="saveSubjectEdit()" class="px-5 py-2 rounded bg-yellow-500 text-black font-bold hover:shadow-[0_0_15px_rgba(234,179,8,0.5)]">حفظ المادة</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="certificate-modal" class="hidden fixed inset-0 bg-gray-900/95 backdrop-blur-xl z-[200] flex justify-center items-start md:items-center p-0 md:p-4 overflow-y-auto custom-scrollbar">
+        <div class="relative w-full max-w-5xl md:my-4 print:max-w-none print:m-0 animate-fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-4 no-print sticky top-0 bg-[#0a192f] p-4 md:rounded-2xl z-50 shadow-2xl border-b border-gray-800 gap-4">
+                <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-file-contract text-primary mr-2"></i> معاينة الشهادة المعتمدة</h3>
+                <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                    <button onclick="window.print()" class="flex-1 md:flex-none justify-center bg-primary text-black px-4 py-2.5 rounded-lg font-black shadow-[0_0_15px_rgba(0,229,255,0.4)] hover:bg-white transition flex items-center gap-2"><i class="fa-solid fa-print"></i> طباعة</button>
+                    <button onclick="downloadPDF()" class="flex-1 md:flex-none justify-center bg-red-600 text-white px-4 py-2.5 rounded-lg font-black shadow-lg hover:bg-red-500 transition flex items-center gap-2"><i class="fa-solid fa-file-pdf"></i> تحميل PDF</button>
+                    <button onclick="closeCertificate()" class="bg-gray-700 text-white px-4 py-2.5 rounded-lg font-bold hover:bg-gray-600 transition"><i class="fa-solid fa-times"></i></button>
+                </div>
+            </div>
+            
+            <div id="cert-render-area" class="cert-border mx-auto shadow-2xl bg-white no-select" style="min-height: 297mm; max-width: 210mm;">
+                <div class="absolute inset-0 z-50 pointer-events-none" oncontextmenu="return false;"></div>
+                
+                <div class="cert-inner-border flex flex-col justify-between relative z-10">
+                    <div class="cert-pattern-overlay"></div>
+                    
+                    <div class="flex justify-between items-start border-b-2 border-[#cca942] pb-6 mb-8 relative z-10 text-center md:text-right">
+                        <div class="w-1/3 text-right">
+                            <h2 class="font-black text-lg text-[#0a192f] mb-1">جمهورية مصر العربية</h2>
+                            <h2 class="font-bold text-md text-[#0a192f] mb-1" id="cert-gov">محافظة</h2>
+                            <h2 class="font-bold text-md text-[#0a192f] mb-1" id="cert-edu">إدارة</h2>
+                            <h2 class="font-bold text-md text-[#0a192f]" id="cert-school">مدرسة</h2>
+                        </div>
+                        <div class="w-1/3 flex flex-col items-center">
+                            <img id="cert-logo-img" src="" class="w-24 h-24 mb-4 drop-shadow-md object-contain mix-blend-multiply">
+                            <h1 class="text-3xl font-black text-[#0a192f] mb-2 border-b-2 border-[#0a192f] pb-1 inline-block" style="font-family: 'Tajawal', sans-serif;">شهادة إتمام الدراسة</h1>
+                            <p class="font-bold text-[#0a192f] text-lg" id="cert-year">للعام الدراسي</p>
+                        </div>
+                        <div class="w-1/3 flex justify-end items-start pt-2">
+                            <div id="cert-qr" class="p-2 border-2 border-[#cca942] rounded-lg bg-white shadow-sm"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50/80 p-5 rounded-lg border border-[#cca942] mb-8 relative z-10 shadow-sm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-x-12 md:gap-y-6 font-bold text-lg text-[#0a192f]">
+                            <div class="flex items-end border-b border-gray-400 border-dotted pb-1"><span class="w-32 text-gray-600 text-base">اسم الطالب:</span> <span id="cert-name" class="flex-1 font-black text-xl"></span></div>
+                            <div class="flex items-end border-b border-gray-400 border-dotted pb-1"><span class="w-32 text-gray-600 text-base">رقم الجلوس:</span> <span id="cert-seat" class="flex-1 font-mono text-xl tracking-widest"></span></div>
+                            <div class="flex items-end border-b border-gray-400 border-dotted pb-1 md:border-b-0"><span class="w-32 text-gray-600 text-base">حالة النتيجة:</span> <span id="cert-status" class="flex-1 font-black"></span></div>
+                            <div class="flex items-end"><span class="w-32 text-gray-600 text-base">الترتيب العام:</span> <span id="cert-rank" class="flex-1 font-black"></span></div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 mb-auto">
+                        <table class="w-full text-center border-collapse font-bold text-[#0a192f] bg-white">
+                            <thead>
+                                <tr>
+                                    <th class="border-2 border-[#0a192f] bg-[#0a192f] text-white p-3 text-right pr-6 w-1/2">المادة الدراسية</th>
+                                    <th class="border-2 border-[#0a192f] bg-[#0a192f] text-white p-3 w-1/4">الدرجة</th>
+                                    <th class="border-2 border-[#0a192f] bg-[#0a192f] text-white p-3 w-1/4">النهاية الكبرى</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cert-subjects-body" class="divide-y divide-gray-300 text-lg"></tbody>
+                            <tfoot>
+                                <tr class="bg-gray-100 font-black text-xl">
+                                    <td class="border-2 border-[#0a192f] p-4 text-right pr-6">المجموع الكلي</td>
+                                    <td class="border-2 border-[#0a192f] p-4 text-[#0a192f]" id="cert-total-val"></td>
+                                    <td class="border-2 border-[#0a192f] p-4 text-[#0a192f]" id="cert-max-val"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="flex justify-between items-end mt-16 font-bold text-center relative z-10 text-[#0a192f]">
+                        <div class="w-1/3">
+                            <p class="mb-12">شئون الطلبة والامتحانات</p>
+                            <div class="border-t-2 border-[#0a192f] w-3/4 mx-auto pt-2">التوقيع</div>
+                        </div>
+                        <div class="w-1/3 relative flex justify-center">
+                            <div class="absolute -top-12 opacity-30 mix-blend-multiply pointer-events-none" style="transform: rotate(-15deg);">
+                                <svg width="120" height="120" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="4,2"/>
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#0ea5e9" stroke-width="1"/>
+                                    <text x="50" y="55" font-family="Arial" font-size="11" fill="#0ea5e9" text-anchor="middle" font-weight="bold" transform="rotate(-10 50 50)">خاتم المؤسسة</text>
+                                    <text x="50" y="30" font-family="Arial" font-size="7" fill="#0ea5e9" text-anchor="middle">وزارة التربية والتعليم</text>
+                                </svg>
+                            </div>
+                            <p class="mb-0 bg-white/90 px-4 py-1 rounded-full z-10 border border-gray-200 shadow-sm">خاتم المدرسة</p>
+                        </div>
+                        <div class="w-1/3">
+                            <p class="mb-12">مدير عام المدرسة</p>
+                            <div class="border-t-2 border-[#0a192f] w-3/4 mx-auto pt-2">التوقيع</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12 text-center relative z-10">
+                        <p class="text-[13px] text-gray-800 font-bold border-t-2 border-dotted border-gray-400 pt-3 inline-block px-10 bg-gray-50 rounded-t-lg">
+                            هذه الشهادة للاطلاع فقط، والمستند الرسمي المعتمد يتم الحصول عليه من إدارة المدرسة.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Security & DB Config ---
+        const DB_KEY = 'SmartSchool_Legend_v5';
+        const DEFAULT_LOGO = "https://cdn-icons-png.flaticon.com/512/8074/8074800.png";
+        
+        let db = {
+            settings: {
+                mainTitle: "منصة النتائج الرسمية", schoolName: "مدرسة محمد هاشم النقيب الثانوية", gov: "محافظة الدقهلية", edu: "إدارة ميت غمر", 
+                year: "2025 / 2026", passWord: "Mahmoud", 
+                ticker: "مرحباً بكم في المنصة الرسمية - النتائج متاحة الآن - نتمنى للجميع التوفيق",
+                logo: DEFAULT_LOGO,
+                gsUrl: "", gsSheet: "Sheet1", gsAuto: false,
+                visits: 0
+            },
+            subjects: [
+                {name: "اللغة العربية", max: 80, min: 40},
+                {name: "اللغة الإنجليزية", max: 50, min: 25},
+                {name: "الرياضيات", max: 60, min: 30},
+                {name: "العلوم", max: 40, min: 20},
+                {name: "الدراسات", max: 40, min: 20}
+            ],
+            students: [] 
+        };
+
+        let currentResult = null;
+        let chartInstance = null;
+        let syncTimeout = null;
+        let adminIdleTimer = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDB();
+            
+            // Smart Visitor Counter logic (session based to avoid fake refreshing counts)
+            if(!sessionStorage.getItem('visited')) {
+                db.settings.visits = (db.settings.visits || 0) + 1;
+                sessionStorage.setItem('visited', 'true');
+                saveDB_Silent();
+            }
+
+            applyUI();
+            setTimeout(() => {
+                const l = document.getElementById('page-loader'); l.style.opacity = '0';
+                setTimeout(() => l.style.visibility = 'hidden', 600);
+            }, 800);
+            resetIdleTimer();
+        });
+
+        // --- Auto Lock Security ---
+        function resetIdleTimer() {
+            if(document.getElementById('admin-panel').classList.contains('hidden')) return;
+            clearTimeout(adminIdleTimer);
+            adminIdleTimer = setTimeout(() => {
+                logoutAdmin();
+                Swal.fire({icon: 'info', title: 'تم الإغلاق تلقائياً', text: 'تم تسجيل الخروج لحماية البيانات (5 دقائق من عدم النشاط).', background: '#0a192f', color: '#fff'});
+            }, 5 * 60 * 1000);
+        }
+        window.addEventListener('mousemove', resetIdleTimer); window.addEventListener('keypress', resetIdleTimer); window.addEventListener('touchstart', resetIdleTimer);
+
+        // --- Core DB (Encrypted LocalStorage) ---
+        function loadDB() {
+            const savedStr = localStorage.getItem(DB_KEY);
+            if (savedStr) {
+                try { 
+                    const decoded = decodeURIComponent(atob(savedStr));
+                    let parsed = JSON.parse(decoded);
+                    db = { ...db, ...parsed };
+                    db.settings = { ...db.settings, ...parsed.settings };
+                    if(!db.settings.logo) db.settings.logo = DEFAULT_LOGO;
+                    if(!db.settings.mainTitle) db.settings.mainTitle = "منصة النتائج الرسمية";
+                    if(db.subjects.length > 0 && typeof db.subjects[0] === 'string') {
+                        db.subjects = db.subjects.map(s => ({name: s, max: 100, min: 50}));
+                    }
+                } catch(e) { try{ let p = JSON.parse(savedStr); if(p.settings) db=p; }catch(er){} }
+            }
+        }
+        
+        function saveDB() {
+            saveDB_Silent();
+            triggerSilentSync(); 
+        }
+
+        function saveDB_Silent() {
+            try {
+                const encoded = btoa(encodeURIComponent(JSON.stringify(db)));
+                localStorage.setItem(DB_KEY, encoded);
+            } catch (e) {
+                if(e.name === 'QuotaExceededError') Swal.fire('تحذير', 'مساحة المتصفح ممتلئة.', 'warning');
+            }
+        }
+
+        function getMaxTotal() { return db.subjects.reduce((sum, sub) => sum + parseInt(sub.max), 0); }
+        function getMinTotal() { return db.subjects.reduce((sum, sub) => sum + parseInt(sub.min), 0); }
+
+        function applyUI() {
+            document.title = `${db.settings.mainTitle} - ${db.settings.schoolName}`;
+            document.getElementById('ui-main-title').innerText = db.settings.mainTitle;
+            document.getElementById('ui-sub-title').innerText = `${db.settings.gov} - ${db.settings.edu} | ${db.settings.schoolName}`;
+            document.getElementById('ui-year-badge').innerText = `العام الدراسي ${db.settings.year}`;
+            const logoSrc = db.settings.logo || DEFAULT_LOGO;
+            document.getElementById('ui-main-logo').src = logoSrc; document.getElementById('cert-logo-img').src = logoSrc;
+            const ticker = document.getElementById('main-ticker');
+            if (db.settings.ticker && db.settings.ticker.trim() !== '') {
+                ticker.classList.remove('hidden'); document.getElementById('ticker-text').innerHTML = db.settings.ticker.split('-').map(t=>t.trim()).join(' &nbsp;&nbsp;<i class="fa-solid fa-star text-yellow-400 text-sm"></i>&nbsp;&nbsp; ');
+            } else { ticker.classList.add('hidden'); }
+        }
+
+        // --- Student Result Processing & Confetti ---
+        function searchStudent() {
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return swalToast('يرجى إدخال رقم الجلوس أو الاسم', 'warning');
+
+            const st = db.students.find(s => String(s.seat) === query || s.name === query);
+            const wrapper = document.getElementById('result-wrapper');
+            
+            if (st) {
+                currentResult = processStudentData(st);
+                renderResult(currentResult);
+                wrapper.classList.remove('hidden');
+                setTimeout(() => wrapper.classList.remove('opacity-0', 'translate-y-10'), 50);
+                setTimeout(() => wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+                
+                // Trigger Confetti if pass
+                if(currentResult._isPass && typeof confetti !== 'undefined') {
+                    setTimeout(() => {
+                        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#00e5ff', '#E5C158', '#ffffff'] });
+                    }, 500);
+                }
+            } else {
+                wrapper.classList.add('opacity-0', 'translate-y-10');
+                setTimeout(() => wrapper.classList.add('hidden'), 500);
+                Swal.fire({ icon: 'error', title: 'غير موجود', text: 'لم يتم العثور على طالب يطابق بيانات البحث', background: '#0a192f', color: '#fff' });
+            }
+        }
+
+        function processStudentData(st) {
+            let total = 0, failCount = 0; let subsData = [];
+            db.subjects.forEach(subObj => {
+                let m = parseFloat(st[subObj.name]) || 0; let isPass = m >= subObj.min;
+                if(!isPass) failCount++; total += m;
+                subsData.push({ name: subObj.name, mark: m, max: subObj.max, min: subObj.min, pass: isPass });
+            });
+            let globalMax = getMaxTotal(); let percent = globalMax > 0 ? (total / globalMax) * 100 : 0;
+            let finalPass = failCount === 0;
+            let grade = percent >= 85 ? 'ممتاز' : percent >= 75 ? 'جيد جداً' : percent >= 65 ? 'جيد' : percent >= 50 ? 'مقبول' : 'ضعيف';
+            if(!finalPass) grade = 'له دور ثان';
+            let allTotals = db.students.map(s => { let t=0; db.subjects.forEach(sb => t += parseFloat(s[sb.name])||0); return {seat: s.seat, t}; }).sort((a,b)=>b.t - a.t);
+            let rank = allTotals.findIndex(s => s.seat == st.seat) + 1;
+
+            return { ...st, _total: total, _percent: percent.toFixed(1), _isPass: finalPass, _failCount: failCount, _grade: grade, _rank: rank, _subsData: subsData };
+        }
+
+        function renderResult(res) {
+            document.getElementById('res-name').innerText = res.name; document.getElementById('res-seat').innerText = res.seat;
+            document.getElementById('res-total').innerText = `${res._total} / ${getMaxTotal()}`; document.getElementById('res-percent').innerText = `${res._percent}%`;
+            document.getElementById('res-grade').innerText = res._grade; document.getElementById('res-rank').innerText = `#${res._rank}`;
+            const badge = document.getElementById('res-status');
+            badge.innerText = res._isPass ? 'ناجح' : (res._failCount > 0 ? 'راسب / دور ثان' : 'راسب');
+            badge.className = `px-6 md:px-8 py-2 rounded-lg font-black text-lg md:text-xl uppercase tracking-wider ${res._isPass ? 'bg-green-500/20 text-green-400 border border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.4)]' : 'bg-red-500/20 text-red-400 border border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.4)]'}`;
+            document.getElementById('res-subjects').innerHTML = res._subsData.map(s => `
+                <tr class="hover:bg-primary/5 transition"><td class="p-3 md:p-4 font-bold text-gray-200">${s.name}</td><td class="p-3 md:p-4 text-center text-lg md:text-xl font-mono text-white">${s.mark}</td><td class="p-3 md:p-4 text-center text-gray-500 hidden md:table-cell">${s.max}</td><td class="p-3 md:p-4 text-center font-bold ${s.pass ? 'text-green-500':'text-red-500'}">${s.pass ? 'اجتياز':'إخفاق'}</td></tr>
+            `).join('');
+        }
+
+        // --- Admin Navigation & Dashboard ---
+        function adminNav(target) {
+            document.querySelectorAll('.admin-nav-btn').forEach(b => { b.classList.remove('active', 'bg-primary/20', 'text-white'); b.classList.add('text-gray-300'); if(b.dataset.target === target) b.classList.add('active', 'bg-primary/20', 'text-white'); });
+            document.querySelectorAll('.admin-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${target}`).classList.remove('hidden');
+            if(target === 'dashboard') renderDashboard(); if(target === 'students') renderAdminTable();
+            if(target === 'subjects') renderSubjectsAdmin(); if(target === 'sheets') loadGSSettings(); if(target === 'settings') loadSettingsToUI();
+            if(window.innerWidth < 768) { const sidebar = document.getElementById('admin-sidebar'); if(!sidebar.classList.contains('hidden')) toggleMobileSidebar(); document.getElementById('admin-main-content').scrollTo({ top: 0, behavior: 'smooth' }); }
+        }
+
+        function renderDashboard() {
+            const tot = db.students.length; document.getElementById('dash-total').innerText = tot;
+            document.getElementById('dash-visits').innerText = db.settings.visits || 0;
+            
+            if(tot === 0) {
+                document.getElementById('dash-progress-bar').style.width = '0%';
+                document.getElementById('dash-progress-text').innerText = '0%';
+                return;
+            }
+
+            let passed = 0, max = 0; let subFails = {}, subTotals = {};
+            db.subjects.forEach(s => { subFails[s.name]=0; subTotals[s.name]=0; });
+            let processed = db.students.map(s => {
+                let p = processStudentData(s); if(p._isPass) passed++; if(p._total > max) max = p._total;
+                p._subsData.forEach(sub => { if(!sub.pass) subFails[sub.name]++; subTotals[sub.name] += sub.mark; }); return p;
+            });
+            
+            let passRate = ((passed/tot)*100).toFixed(1);
+            document.getElementById('dash-pass-rate').innerText = passRate + '%';
+            document.getElementById('dash-fail').innerText = tot - passed; document.getElementById('dash-top-score').innerText = max;
+
+            // Update Animated Progress bar
+            setTimeout(() => {
+                document.getElementById('dash-progress-bar').style.width = passRate + '%';
+                document.getElementById('dash-progress-text').innerText = passRate + '%';
+            }, 100);
+
+            let hardestSub = "-", easiestSub = "-"; let maxFail = -1, maxAvg = -1;
+            for(let sn in subFails) {
+                if(subFails[sn] > maxFail) { maxFail = subFails[sn]; hardestSub = sn; }
+                let avg = subTotals[sn] / tot; let sMax = db.subjects.find(x=>x.name===sn)?.max || 1; let avgPerc = avg / sMax;
+                if(avgPerc > maxAvg) { maxAvg = avgPerc; easiestSub = sn; }
+            }
+            document.getElementById('dash-hard-sub').innerText = `${hardestSub} (${maxFail} رسوب)`; document.getElementById('dash-easy-sub').innerText = easiestSub;
+
+            const ctx = document.getElementById('passFailChart').getContext('2d');
+            if(chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, { type: 'doughnut', data: { labels: ['ناجح', 'راسب'], datasets: [{ data: [passed, tot-passed], backgroundColor: ['#22c55e', '#ef4444'], borderWidth: 0, hoverOffset: 10 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: {color: '#fff', font:{family:'Cairo'}} } }, cutout: '70%' } });
+            
+            let top10 = processed.slice().sort((a,b)=>b._total - a._total).slice(0,10);
+            document.getElementById('dash-top-table').innerHTML = top10.map((s,i) => `<tr class="hover:bg-gray-800/50 transition"><td class="p-3 text-gray-400 font-mono">${i+1}</td><td class="p-3 font-bold text-white">${s.name}</td><td class="p-3 text-yellow-400 font-bold">${s._total}</td><td class="p-3 text-gray-400 text-sm">${s._percent}%</td></tr>`).join('');
+        }
+
+        // --- Subjects Admin ---
+        function renderSubjectsAdmin() {
+            document.getElementById('admin-subjects-body').innerHTML = db.subjects.map((sub, i) => `
+                <tr class="hover:bg-primary/5 transition"><td class="p-4 font-bold text-white">${sub.name}</td><td class="p-4 text-center font-mono text-primary">${sub.max}</td><td class="p-4 text-center font-mono text-gray-400">${sub.min}</td><td class="p-4 text-center"><button onclick="openSubjectModal(${i})" class="text-blue-400 hover:bg-blue-400/20 p-2 rounded mx-1"><i class="fa-solid fa-pen"></i></button><button onclick="deleteSubject(${i})" class="text-red-500 hover:bg-red-500/20 p-2 rounded mx-1"><i class="fa-solid fa-trash"></i></button></td></tr>
+            `).join('');
+            document.getElementById('calc-max-total').innerText = getMaxTotal(); document.getElementById('calc-min-total').innerText = getMinTotal();
+        }
+
+        let editingSubjectIdx = -1;
+        function openSubjectModal(idx = -1) {
+            editingSubjectIdx = idx; document.getElementById('edit-sub-title').innerText = idx >= 0 ? "تعديل مادة" : "إضافة مادة جديدة";
+            if(idx >= 0) { let sub = db.subjects[idx]; document.getElementById('sub-name').value = sub.name; document.getElementById('sub-max').value = sub.max; document.getElementById('sub-min').value = sub.min; } 
+            else { document.getElementById('sub-name').value = ""; document.getElementById('sub-max').value = "100"; document.getElementById('sub-min').value = "50"; }
+            document.getElementById('edit-subject-modal').classList.remove('hidden');
+        }
+        function closeSubjectModal() { document.getElementById('edit-subject-modal').classList.add('hidden'); }
+        function saveSubjectEdit() {
+            let name = document.getElementById('sub-name').value.trim(); let max = parseInt(document.getElementById('sub-max').value) || 100; let min = parseInt(document.getElementById('sub-min').value) || 50;
+            if(!name) return swalToast('اسم المادة مطلوب', 'warning');
+            let exists = db.subjects.findIndex(s => s.name === name); if(exists !== -1 && exists !== editingSubjectIdx) return swalToast('اسم المادة موجود مسبقاً', 'error');
+            if(editingSubjectIdx >= 0) {
+                let oldName = db.subjects[editingSubjectIdx].name;
+                if(oldName !== name) { db.students.forEach(s => { s[name] = s[oldName]; delete s[oldName]; }); }
+                db.subjects[editingSubjectIdx] = {name, max, min};
+            } else { db.subjects.push({name, max, min}); }
+            saveDB(); closeSubjectModal(); renderSubjectsAdmin(); swalToast('تم حفظ المادة', 'success');
+        }
+        function deleteSubject(idx) {
+            Swal.fire({ title: 'تأكيد الحذف', text: "سيتم حذف المادة ودرجاتها من كل الطلاب!", icon: 'warning', showCancelButton: true, confirmButtonText: 'احذف', cancelButtonText: 'إلغاء', background: '#0a192f', color: '#fff' })
+            .then((result) => { if (result.isConfirmed) { let subName = db.subjects[idx].name; db.subjects.splice(idx, 1); db.students.forEach(s => delete s[subName]); saveDB(); renderSubjectsAdmin(); } });
+        }
+
+        // --- Students Admin ---
+        function renderAdminTable() {
+            const search = document.getElementById('admin-student-search').value.trim(); const tbody = document.getElementById('admin-table-body');
+            let filtered = db.students; if(search) filtered = filtered.filter(s => String(s.seat).includes(search) || s.name.includes(search));
+            document.getElementById('admin-table-count').innerText = filtered.length;
+            tbody.innerHTML = filtered.slice(0, 100).map(s => {
+                let p = processStudentData(s);
+                return `<tr class="hover:bg-primary/5 transition group border-b border-gray-800"><td class="p-3 md:p-4 font-mono text-gray-300">${s.seat}</td><td class="p-3 md:p-4 font-bold text-white">${s.name}</td><td class="p-3 md:p-4 text-center text-primary font-bold">${p._total}</td><td class="p-3 md:p-4 text-center"><span class="px-2 md:px-3 py-1 rounded text-xs font-bold ${p._isPass?'bg-green-500/20 text-green-400':'bg-red-500/20 text-red-400'}">${p._isPass?'ناجح':'راسب'}</span></td><td class="p-3 md:p-4 text-center"><button onclick="openEditModal('${s.seat}')" class="text-blue-400 hover:bg-blue-400/20 p-2 rounded mx-1"><i class="fa-solid fa-pen"></i></button><button onclick="deleteStudent('${s.seat}')" class="text-red-500 hover:bg-red-500/20 p-2 rounded mx-1"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+            }).join('');
+            if(filtered.length === 0) tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-500">لا يوجد بيانات</td></tr>`;
+        }
+
+        let editingSeat = null;
+        function openEditModal(seat) {
+            editingSeat = seat; const s = seat ? db.students.find(x => x.seat == seat) : null;
+            document.getElementById('edit-modal-title').innerText = s ? 'تعديل بيانات الطالب' : 'إضافة طالب جديد';
+            document.getElementById('edit-s-name').value = s ? s.name : ''; document.getElementById('edit-s-seat').value = s ? s.seat : '';
+            if(!s) document.getElementById('edit-s-seat').removeAttribute('disabled'); else document.getElementById('edit-s-seat').setAttribute('disabled', 'true'); 
+            document.getElementById('edit-s-subjects').innerHTML = db.subjects.map(sub => `<div><label class="block text-gray-400 text-xs mb-1">${sub.name}</label><input type="number" id="edit-m-${sub.name}" value="${s ? (s[sub.name]||0) : 0}" class="w-full bg-[#050b14] border border-gray-700 rounded p-2 text-white text-center focus:border-primary outline-none"></div>`).join('');
+            document.getElementById('edit-student-modal').classList.remove('hidden');
+        }
+        function closeEditModal() { document.getElementById('edit-student-modal').classList.add('hidden'); }
+        function saveStudentEdit() {
+            const name = document.getElementById('edit-s-name').value.trim(); const seat = document.getElementById('edit-s-seat').value.trim();
+            if(!name || !seat) return swalToast('الاسم ورقم الجلوس مطلوبان', 'warning');
+            let newS = { name, seat }; db.subjects.forEach(sub => newS[sub.name] = parseFloat(document.getElementById(`edit-m-${sub.name}`).value) || 0);
+            if(editingSeat) { const idx = db.students.findIndex(x => x.seat == editingSeat); if(idx > -1) db.students[idx] = newS; } 
+            else { if(db.students.find(x => x.seat == seat)) return Swal.fire('خطأ', 'رقم الجلوس موجود مسبقاً', 'error'); db.students.push(newS); }
+            saveDB(); closeEditModal(); renderAdminTable(); swalToast('تم الحفظ', 'success');
+        }
+        function deleteStudent(seat) { Swal.fire({ title: 'تأكيد الحذف', icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'احذف', cancelButtonText: 'إلغاء', background: '#0a192f', color: '#fff' }).then((result) => { if (result.isConfirmed) { db.students = db.students.filter(s => s.seat != seat); saveDB(); renderAdminTable(); swalToast('تم الحذف', 'success'); } }); }
+        function openAddStudentModal() { openEditModal(null); }
+        function confirmClearAll() { Swal.fire({ title: 'تصفير قاعدة البيانات!', text: "سيتم حذف جميع الطلاب.", icon: 'error', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'مسح الكل', cancelButtonText: 'إلغاء', background: '#0a192f', color: '#fff' }).then((res) => { if(res.isConfirmed) { db.students = []; saveDB(); renderAdminTable(); swalToast('تم مسح البيانات', 'info'); } }); }
+
+        // --- Excel Import (Smart Parser) ---
+        function handleLocalExcel(e) {
+            const file = e.target.files[0]; if(!file) return; const reader = new FileReader();
+            reader.onload = (e) => {
+                const workbook = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
+                parseImportData(XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], {defval: ""}));
+            }; reader.readAsArrayBuffer(file); e.target.value = ''; 
+        }
+        function parseImportData(parsedJson) {
+            try {
+                if(!parsedJson || parsedJson.length === 0) throw new Error("الملف فارغ");
+                const headers = Object.keys(parsedJson[0]);
+                const nameCol = headers.find(h => /اسم|طالب|name/i.test(h)); const seatCol = headers.find(h => h !== nameCol && /جلوس|رقم|كود|seat|id/i.test(h));
+                if(!nameCol || !seatCol) throw new Error("لم نتمكن من العثور على عمود (الاسم) و (رقم الجلوس).");
+                const excelSubs = headers.filter(h => h !== nameCol && h !== seatCol && !/مجموع|نسبة|حالة|ملاحظات|تقدير|ترتيب|total|status|percent|__EMPTY/i.test(h) && h.trim() !== '');
+                
+                excelSubs.forEach(subName => { if(!db.subjects.find(s => s.name === subName)) db.subjects.push({name: subName, max: 100, min: 50}); });
+                let validStudents = [];
+                parsedJson.forEach(row => {
+                    const sName = String(row[nameCol] || "").trim(); const sSeat = String(row[seatCol] || "").trim();
+                    if(!sName || !sSeat || sName.includes('__EMPTY')) return;
+                    let st = { name: sName, seat: sSeat };
+                    db.subjects.forEach(sub => { let val = parseFloat(row[sub.name]); st[sub.name] = isNaN(val) ? 0 : val; });
+                    validStudents.push(st);
+                });
+                db.students = validStudents; saveDB();
+                Swal.fire({ icon: 'success', title: 'تم الاستيراد بنجاح', html: `عدد الطلاب: ${validStudents.length}`, background: '#0a192f', color: '#fff', confirmButtonColor: '#00e5ff' });
+                if(!document.getElementById('view-students').classList.contains('hidden')) renderAdminTable();
+            } catch(e) { Swal.fire({icon: 'error', title: 'خطأ', text: e.message, background: '#0a192f', color: '#fff'}); }
+        }
+
+        // --- Google Sheets Advanced Sync ---
+        function loadGSSettings() {
+            document.getElementById('gs-url').value = db.settings.gsUrl || ''; document.getElementById('gs-sheet-name').value = db.settings.gsSheet || 'Sheet1';
+            document.getElementById('gs-autosync').checked = db.settings.gsAuto || false; toggleAutoSyncUI(document.getElementById('gs-autosync'));
+        }
+        function toggleAutoSyncUI(cb) {
+            const dot = document.getElementById('sync-toggle-dot'); const bg = document.getElementById('sync-toggle-bg');
+            if(cb.checked) { dot.classList.add('-translate-x-6'); bg.classList.add('bg-green-500'); bg.classList.remove('bg-gray-600'); }
+            else { dot.classList.remove('-translate-x-6'); bg.classList.remove('bg-green-500'); bg.classList.add('bg-gray-600'); }
+        }
+        function saveGSSettings() {
+            db.settings.gsUrl = document.getElementById('gs-url').value.trim(); db.settings.gsSheet = document.getElementById('gs-sheet-name').value.trim();
+            db.settings.gsAuto = document.getElementById('gs-autosync').checked; saveDB(); swalToast('تم حفظ إعدادات المزامنة', 'success');
+        }
+
+        async function exportToGoogleSheets() {
+            if(!db.settings.gsUrl) return Swal.fire('تنبيه', 'يجب إدخال رابط Web App أولاً.', 'warning');
+            showSmartStatus("جاري رفع السجلات لجوجل شيت...", true);
+            try {
+                const payload = { action: "write", sheetName: db.settings.gsSheet, subjects: db.subjects.map(s=>s.name), data: db.students };
+                const res = await fetch(db.settings.gsUrl, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+                const result = await res.json();
+                if(result.status === 'success') showSmartStatus("تم التصدير بنجاح", false);
+                else throw new Error("خطأ من الخادم");
+            } catch(e) { showSmartStatus("خطأ في التصدير: تأكد من الرابط", false); }
+        }
+
+        async function importFromGoogleSheets() {
+            if(!db.settings.gsUrl) return Swal.fire('تنبيه', 'يجب إدخال رابط Web App أولاً.', 'warning');
+            Swal.fire({title: 'جاري جلب البيانات', allowOutsideClick: false, didOpen: () => Swal.showLoading()});
+            try {
+                const res = await fetch(`${db.settings.gsUrl}?action=read&sheetName=${encodeURIComponent(db.settings.gsSheet)}`);
+                const result = await res.json();
+                if(result.status === 'success' && result.data) {
+                    parseImportData(result.data); Swal.close();
+                } else throw new Error("لم يتم العثور على بيانات");
+            } catch(e) { Swal.fire('خطأ', 'فشل الاستيراد، تأكد أن الرابط صحيح', 'error'); }
+        }
+
+        function triggerSilentSync() {
+            if(!db.settings.gsAuto || !db.settings.gsUrl || db.students.length === 0) return;
+            clearTimeout(syncTimeout);
+            syncTimeout = setTimeout(() => {
+                showSmartStatus("جاري المزامنة السحابية...", true);
+                fetch(db.settings.gsUrl, { method: 'POST', body: JSON.stringify({ action: "write", sheetName: db.settings.gsSheet, subjects: db.subjects.map(s=>s.name), data: db.students }), headers: { 'Content-Type': 'text/plain' }})
+                .then(r => r.json()).then(res => { if(res.status === 'success') showSmartStatus("تم الحفظ والمزامنة بنجاح", false); })
+                .catch(e => { showSmartStatus("تم الحفظ محلياً (المزامنة السحابية فشلت)", false); });
+            }, 3000);
+        }
+
+        function showSmartStatus(msg, isSyncing) {
+            const st = document.getElementById('smart-status'); const stTxt = document.getElementById('smart-status-text');
+            stTxt.innerText = msg; st.querySelector('i').className = isSyncing ? "fa-solid fa-sync syncing-icon mr-2 text-primary" : "fa-solid fa-check-circle mr-2 text-green-400";
+            st.classList.add('show'); if(!isSyncing) setTimeout(() => st.classList.remove('show'), 3000);
+        }
+
+        // --- UI Settings & Auth ---
+        function loadSettingsToUI() {
+            document.getElementById('set-main-title').value = db.settings.mainTitle || '';
+            document.getElementById('set-school').value = db.settings.schoolName || ''; document.getElementById('set-gov').value = db.settings.gov || '';
+            document.getElementById('set-edu').value = db.settings.edu || ''; document.getElementById('set-year').value = db.settings.year || '';
+            document.getElementById('set-ticker').value = db.settings.ticker || ''; document.getElementById('set-pass').value = '';
+            const logo = db.settings.logo || DEFAULT_LOGO; document.getElementById('logo-preview-admin').src = logo; document.getElementById('set-logo-url').value = logo.startsWith('data:') ? '' : logo;
+        }
+        function saveGeneralSettings() {
+            db.settings.mainTitle = document.getElementById('set-main-title').value || "منصة النتائج الرسمية";
+            db.settings.schoolName = document.getElementById('set-school').value; db.settings.gov = document.getElementById('set-gov').value;
+            db.settings.edu = document.getElementById('set-edu').value; db.settings.year = document.getElementById('set-year').value; db.settings.ticker = document.getElementById('set-ticker').value;
+            const urlLogo = document.getElementById('set-logo-url').value.trim(); if(urlLogo !== '') db.settings.logo = urlLogo;
+            const pass = document.getElementById('set-pass').value; if(pass.trim() !== '') db.settings.passWord = pass;
+            saveDB(); applyUI(); swalToast('تم حفظ الإعدادات', 'success');
+        }
+        function handleLogoUpload(e) {
+            const file = e.target.files[0]; if(!file) return; const r = new FileReader();
+            r.onload = (evt) => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const MAX = 200; let scale = 1; if(img.width > MAX) scale = MAX / img.width; canvas.width = img.width * scale; canvas.height = img.height * scale; canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); updateLogoPreview(canvas.toDataURL('image/webp', 0.8)); }; img.src = evt.target.result; }; r.readAsDataURL(file);
+        }
+        function updateLogoPreview(src) { if(!src) src = DEFAULT_LOGO; document.getElementById('logo-preview-admin').src = src; document.getElementById('set-logo-url').value = src.startsWith('data:') ? '' : src; db.settings.logo = src; }
+
+        function openAdminLogin() { document.getElementById('login-modal').classList.remove('hidden'); setTimeout(()=> document.getElementById('login-box').classList.remove('scale-95', 'opacity-0'), 10); document.getElementById('admin-pass').focus(); }
+        function closeAdminLogin() { document.getElementById('login-box').classList.add('scale-95', 'opacity-0'); setTimeout(()=> document.getElementById('login-modal').classList.add('hidden'), 300); document.getElementById('admin-pass').value = ''; }
+        function verifyLogin() { if(document.getElementById('admin-pass').value === db.settings.passWord) { closeAdminLogin(); document.getElementById('main-app').style.display = 'none'; document.getElementById('admin-panel').classList.remove('hidden'); adminNav('dashboard'); resetIdleTimer(); } else { swalToast('مفتاح المرور غير صحيح', 'error'); } }
+        function logoutAdmin() { clearTimeout(adminIdleTimer); document.getElementById('admin-panel').classList.add('hidden'); document.getElementById('main-app').style.display = 'flex'; applyUI(); }
+        function toggleMobileSidebar() { const sidebar = document.getElementById('admin-sidebar'); const icon = document.getElementById('mobile-menu-icon'); if (sidebar.classList.contains('hidden')) { sidebar.classList.remove('hidden'); sidebar.classList.add('flex'); icon.classList.replace('fa-bars','fa-times'); } else { sidebar.classList.add('hidden'); sidebar.classList.remove('flex'); icon.classList.replace('fa-times','fa-bars'); } }
+        function handleSearchInput(e) { if(e.key === 'Enter') searchStudent(); }
+
+        // --- Certificate Render & Download ---
+        function openCertificate() {
+            if(!currentResult) return;
+            document.getElementById('certificate-modal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+            document.getElementById('cert-gov').innerText = db.settings.gov; document.getElementById('cert-edu').innerText = db.settings.edu; document.getElementById('cert-school').innerText = db.settings.schoolName; document.getElementById('cert-year').innerText = `العام الدراسي ${db.settings.year}`; document.getElementById('cert-logo-img').src = db.settings.logo || DEFAULT_LOGO;
+            document.getElementById('cert-name').innerText = currentResult.name; document.getElementById('cert-seat').innerText = currentResult.seat;
+            document.getElementById('cert-status').innerText = currentResult._isPass ? 'ناجح' : (currentResult._failCount > 0 ? 'له دور ثان' : 'راسب'); document.getElementById('cert-status').className = `flex-1 font-black ${currentResult._isPass ? 'text-green-700':'text-red-700'}`;
+            document.getElementById('cert-rank').innerText = currentResult._rank;
+            document.getElementById('cert-subjects-body').innerHTML = currentResult._subsData.map(s => `<tr><td class="border-b border-gray-300 border-l p-2 text-right pr-6">${s.name}</td><td class="border-b border-gray-300 border-l p-2 font-mono ${!s.pass?'text-red-600':''}">${s.mark}</td><td class="border-b border-gray-300 p-2 text-gray-500">${s.max}</td></tr>`).join('');
+            document.getElementById('cert-total-val').innerText = currentResult._total; document.getElementById('cert-max-val').innerText = getMaxTotal();
+            document.getElementById('cert-qr').innerHTML = ''; new QRCode(document.getElementById('cert-qr'), { text: `الاسم:${currentResult.name}\nالجلوس:${currentResult.seat}\nالمجموع:${currentResult._total}\nالنسبة:${currentResult._percent}%`, width: 70, height: 70, colorDark : "#0a192f", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.L });
+        }
+        function closeCertificate() { document.getElementById('certificate-modal').classList.add('hidden'); document.body.style.overflow = ''; }
+        
+        // Export Certificate as PDF
+        function downloadPDF() {
+            const element = document.getElementById('cert-render-area');
+            const opt = { margin: 0, filename: `شهادة_${currentResult.name}_${currentResult.seat}.pdf`, image: { type: 'jpeg', quality: 1 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        const Toast = Swal.mixin({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 3000, background: '#0a192f', color: '#fff' });
+        function swalToast(title, icon) { Toast.fire({ icon: icon, title: title }); }
+    </script>
+</body>
+</html>
+
